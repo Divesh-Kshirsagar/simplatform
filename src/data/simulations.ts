@@ -9,6 +9,7 @@ export interface Simulation {
 }
 
 import SimplePendulum from "@/simulations/SimplePendulum";
+import IdealGasLaw from "@/simulations/IdealGasLaw";
 
 export const simulations: Simulation[] = [
   {
@@ -17,6 +18,12 @@ export const simulations: Simulation[] = [
     component: SimplePendulum,
     description: 'A classic physics demonstration of simple harmonic motion. Adjust length and gravity to see how they affect the period of oscillation.',
     thumbnail: '/thumbnails/pendulum.png' // Optional
+  },
+  {
+    id: 'ideal-gas',
+    title: 'Ideal Gas Law',
+    component: IdealGasLaw,
+    description: 'Explore the relationship between Pressure, Volume, Temperature, and Number of particles (PV=nRT) with a kinetic molecular simulation.',
   }
 ];
 

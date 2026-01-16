@@ -11,6 +11,7 @@ export interface Simulation {
 import SimplePendulum from "@/simulations/SimplePendulum";
 import IdealGasLaw from "@/simulations/IdealGasLaw";
 import ProjectileDrag from "@/simulations/ProjectileDrag";
+import DoublePendulum from "@/simulations/DoublePendulum";
 
 export const simulations: Simulation[] = [
   {
@@ -31,6 +32,11 @@ export const simulations: Simulation[] = [
     title: 'Projectile Motion with Drag',
     component: ProjectileDrag,
     description: 'Simulate projectile motion with air resistance. Adjust mass, velocity, angle, and drag coefficient to see how real-world physics affects trajectory.',
+  },{
+    id: 'double-pendulum',
+    title: 'Double Pendulum (Chaos)',
+    component: DoublePendulum,
+    description: 'Explore chaotic motion and sensitivity to initial conditions with this coupled pendulum system.',
   }
 ];
 

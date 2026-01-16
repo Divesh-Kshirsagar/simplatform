@@ -73,7 +73,7 @@ export default function IdealGasLaw() {
             vx: Math.cos(angle) * speed,
             vy: Math.sin(angle) * speed,
             radius,
-            color: '#3b82f6' // Blue-500
+            color: '#60a5fa' // Blue-400 (lighter for dark theme)
         });
     }
     return newParticles;
@@ -155,7 +155,7 @@ export default function IdealGasLaw() {
                        vx: (Math.random() - 0.5) * 2 * MAX_SPEED_BASE * speedScale,
                        vy: (Math.random() - 0.5) * 2 * MAX_SPEED_BASE * speedScale,
                        radius,
-                       color: '#3b82f6'
+                       color: '#60a5fa'
                    });
                }
           } else {
@@ -185,6 +185,41 @@ export default function IdealGasLaw() {
   // Actually, better to just rely on the existing resetSimulation logic but maybe debounce it?
   // Let's stick to the prompt's structure: "Trigger reset when parameters change (optional)"
   // I implemented a smooth update effect above instead of full reset.
+
+  const draw = useCallback((ctx: CanvasRenderingContext2D, w: number, h: number) => {
+    // Fill Background (Dark)
+    ctx.fillStyle = '#111827'; // gray-900
+    ctx.fillRect(0, 0, w, h);
+    
+    // Draw Container
+    const containerW = stateRef.current.width;
+    const containerH = stateRef.current.height; 
+    
+    // Draw Grid (Optional visualization of space)
+    ctx.strokeStyle = '#1f2937'; // gray-800
+    ctx.lineWidth = 1;
+
+    // Container Background (Darker inside)
+    ctx.fillStyle = '#030712'; // gray-950
+    ctx.fillRect(0, 0, containerW, h);
+    
+    // Container Border
+    ctx.strokeStyle = '#4b5563'; // gray-600
+    ctx.lineWidth = 4;
+    ctx.strokeRect(0, 0, containerW, h);
+
+    // Piston/Wall Visual
+    ctx.fillStyle = '#4b5563'; // gray-600
+    ctx.fillRect(containerW, 0, 10, h);
+
+    // Draw Particles
+    stateRef.current.particles.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+    });
+  }, []);
 
   // Animation Loop
   useEffect(() => {
@@ -259,48 +294,12 @@ export default function IdealGasLaw() {
 
     requestRef.current = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(requestRef.current!);
-  }, [isPlaying]); // Removed resetSimulation from dependency to avoid loop recreate on params change if we handle smoothly
-
-  const draw = (ctx: CanvasRenderingContext2D, w: number, h: number) => {
-    // Fill Background
-    ctx.fillStyle = '#f9fafb'; // gray-50
-    ctx.fillRect(0, 0, w, h);
-    
-    // Draw Container
-    const containerW = stateRef.current.width;
-    const containerH = stateRef.current.height; // Should be h
-    
-    // Draw Grid (Optional visualization of space)
-    ctx.strokeStyle = '#e5e7eb';
-    ctx.lineWidth = 1;
-    // ... skipping grid for simplicity
-
-    // Container Background (White inside)
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, containerW, h);
-    
-    // Container Border
-    ctx.strokeStyle = '#374151'; // gray-700
-    ctx.lineWidth = 4;
-    ctx.strokeRect(0, 0, containerW, h);
-
-    // Piston/Wall Visual
-    ctx.fillStyle = '#9ca3af'; // piston color
-    ctx.fillRect(containerW, 0, 10, h);
-
-    // Draw Particles
-    stateRef.current.particles.forEach(p => {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fillStyle = p.color;
-        ctx.fill();
-    });
-  };
+  }, [isPlaying, draw]); // Removed resetSimulation from dependency to avoid loop recreate on params change if we handle smoothly
 
   return (
-    <div className="flex flex-col lg:flex-row h-[600px] bg-white rounded-xl border shadow-sm overflow-hidden">
+    <div className="flex flex-col lg:flex-row h-[600px] bg-gray-950 rounded-xl border border-gray-800 shadow-xl ring-1 ring-white/10 overflow-hidden text-gray-200">
       {/* LEFT: Canvas */}
-      <div className="flex-grow relative bg-gray-50 flex items-center justify-center"> 
+      <div className="flex-grow relative bg-gray-900 flex items-center justify-center"> 
         {/* Centered canvas container if needed, but here we fill */}
         <canvas 
           ref={canvasRef} 
@@ -312,7 +311,7 @@ export default function IdealGasLaw() {
         <div className="absolute top-4 left-4 flex gap-2">
            <button 
              onClick={() => setIsPlaying(!isPlaying)}
-             className="px-4 py-2 bg-white/90 backdrop-blur shadow rounded-md font-semibold hover:bg-gray-50 text-sm"
+             className="px-4 py-2 bg-gray-800/90 backdrop-blur shadow rounded-md font-semibold hover:bg-gray-700 text-sm border border-gray-700"
            >
              {isPlaying ? 'Pause' : 'Play'}
            </button>
@@ -323,7 +322,7 @@ export default function IdealGasLaw() {
                  // We might need to manually trigger a hard reset if smooth transition isn't desired for "Reset"
                  stateRef.current.particles = initParticles(50, 300, 400, 500);
              }}
-             className="px-4 py-2 bg-white/90 backdrop-blur shadow rounded-md font-semibold hover:bg-gray-50 text-sm text-red-600"
+             className="px-4 py-2 bg-gray-800/90 backdrop-blur shadow rounded-md font-semibold hover:bg-gray-700 text-sm text-red-400 border border-gray-700"
            >
              Reset Simulation
            </button>
@@ -331,64 +330,76 @@ export default function IdealGasLaw() {
       </div>
 
       {/* RIGHT: Controls */}
-      <div className="w-full lg:w-80 p-6 border-l bg-white flex flex-col gap-6 overflow-y-auto">
+      <div className="w-full lg:w-80 p-6 border-l border-gray-800 bg-gray-950 flex flex-col gap-6 overflow-y-auto">
         <div>
-          <h3 className="font-bold text-lg text-gray-900">Ideal Gas Law</h3>
-          <p className="text-gray-500 text-sm">PV = nRT. Adjust T, V, and n to see how Pressure changes.</p>
+          <h3 className="font-bold text-lg text-white">Ideal Gas Law</h3>
+          <p className="text-gray-400 text-sm">PV = nRT. Adjust T, V, and n to see how Pressure changes.</p>
         </div>
         
         <div className="space-y-6">
            {/* Temperature */}
            <div className="space-y-1">
               <div className="flex justify-between text-sm">
-                <label className="font-medium">Temperature (T)</label>
-                <span className="text-gray-500">{params.temperature} K</span>
+                <label className="font-medium text-gray-300">Temperature (T)</label>
+                <span className="text-gray-400 font-mono">{params.temperature} K</span>
               </div>
               <input 
                   type="range" 
                   min="50" max="600" step="10"
                   value={params.temperature} 
                   onChange={(e) => setParams(p => ({...p, temperature: Number(e.target.value)}))} 
-                  className="w-full h-2 bg-red-200 rounded-lg appearance-none cursor-pointer accent-red-500"
+                  className="w-full h-2 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-red-500"
               />
+              <div className="flex justify-between text-xs text-gray-500 font-mono">
+                  <span>50 K</span>
+                  <span>600 K</span>
+              </div>
            </div>
 
            {/* Volume */}
            <div className="space-y-1">
               <div className="flex justify-between text-sm">
-                <label className="font-medium">Volume (V)</label>
-                <span className="text-gray-500">{params.volume}%</span>
+                <label className="font-medium text-gray-300">Volume (V)</label>
+                <span className="text-gray-400 font-mono">{params.volume}%</span>
               </div>
               <input 
                   type="range" 
                   min="20" max="100" step="1"
                   value={params.volume} 
                   onChange={(e) => setParams(p => ({...p, volume: Number(e.target.value)}))} 
-                  className="w-full h-2 bg-blue-200 rounded-lg appearance-none cursor-pointer accent-blue-500"
+                  className="w-full h-2 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-blue-500"
               />
+              <div className="flex justify-between text-xs text-gray-500 font-mono">
+                  <span>20%</span>
+                  <span>100%</span>
+              </div>
            </div>
 
            {/* Particles */}
            <div className="space-y-1">
               <div className="flex justify-between text-sm">
-                <label className="font-medium">Particles (n)</label>
-                <span className="text-gray-500">{params.particleCount}</span>
+                <label className="font-medium text-gray-300">Particles (n)</label>
+                <span className="text-gray-400 font-mono">{params.particleCount}</span>
               </div>
               <input 
                   type="range" 
                   min="10" max="300" step="10"
                   value={params.particleCount} 
                   onChange={(e) => setParams(p => ({...p, particleCount: Number(e.target.value)}))} 
-                  className="w-full h-2 bg-purple-200 rounded-lg appearance-none cursor-pointer accent-purple-500"
+                  className="w-full h-2 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-purple-500"
               />
+              <div className="flex justify-between text-xs text-gray-500 font-mono">
+                  <span>10</span>
+                  <span>300</span>
+              </div>
            </div>
         </div>
 
-        <div className="mt-auto bg-slate-50 p-4 rounded-lg text-sm border border-slate-200">
-           <h4 className="font-semibold text-slate-800 mb-2">Live Monitor</h4>
+        <div className="mt-auto bg-slate-900/50 p-4 rounded-lg text-sm border border-slate-800 text-slate-300">
+           <h4 className="font-semibold text-white mb-2">Live Monitor</h4>
            <div className="flex justify-between mb-1">
-               <span>Pressure (P):</span>
-               <span className="font-mono font-bold text-slate-900">{observables.pressure.toFixed(2)} atm</span>
+               <span className="text-slate-400">Pressure (P):</span>
+               <span className="font-mono font-bold text-emerald-400">{observables.pressure.toFixed(2)} atm</span>
            </div>
            <p className="text-xs text-slate-500 mt-2">
              Observing real-time pressure from particle collisions with container walls.

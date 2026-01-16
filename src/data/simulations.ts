@@ -10,6 +10,7 @@ export interface Simulation {
 
 import SimplePendulum from "@/simulations/SimplePendulum";
 import IdealGasLaw from "@/simulations/IdealGasLaw";
+import ProjectileDrag from "@/simulations/ProjectileDrag";
 
 export const simulations: Simulation[] = [
   {
@@ -24,6 +25,12 @@ export const simulations: Simulation[] = [
     title: 'Ideal Gas Law',
     component: IdealGasLaw,
     description: 'Explore the relationship between Pressure, Volume, Temperature, and Number of particles (PV=nRT) with a kinetic molecular simulation.',
+  },
+  {
+    id: 'projectile-drag',
+    title: 'Projectile Motion with Drag',
+    component: ProjectileDrag,
+    description: 'Simulate projectile motion with air resistance. Adjust mass, velocity, angle, and drag coefficient to see how real-world physics affects trajectory.',
   }
 ];
 

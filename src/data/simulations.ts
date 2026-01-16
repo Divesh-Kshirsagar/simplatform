@@ -12,6 +12,7 @@ import SimplePendulum from "@/simulations/SimplePendulum";
 import IdealGasLaw from "@/simulations/IdealGasLaw";
 import ProjectileDrag from "@/simulations/ProjectileDrag";
 import DoublePendulum from "@/simulations/DoublePendulum";
+import OrbitalMechanicsSim from "@/simulations/OrbitalMechanics";
 
 export const simulations: Simulation[] = [
   {
@@ -37,6 +38,12 @@ export const simulations: Simulation[] = [
     title: 'Double Pendulum (Chaos)',
     component: DoublePendulum,
     description: 'Explore chaotic motion and sensitivity to initial conditions with this coupled pendulum system.',
+  },
+  {
+    id: 'orbital-mechanics',
+    title: 'Orbital Mechanics & Gravity',
+    component: OrbitalMechanicsSim,
+    description: 'Experiment with planetary orbits using a 2-body physics engine. Adjust Star Mass and initial velocity to see how gravity shapes the path of planets.',
   }
 ];
 
